@@ -116,7 +116,8 @@ class Neo4jConnection:
     def _require_supported_server(self) -> None:
         with self._open_driver().session() as session:
             record = session.run(
-                "CALL dbms.components() YIELD versions RETURN versions[0] AS version"
+                "CALL dbms.components() YIELD name, versions "
+                "WHERE name = 'Neo4j Kernel' RETURN versions[0] AS version"
             ).single(strict=True)
         version = record["version"]
         if tuple(int(n) for n in re.findall(r"\d+", version)[:2]) < MIN_NEO4J_VERSION:
