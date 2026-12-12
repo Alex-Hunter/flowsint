@@ -29,8 +29,10 @@ def test_supported_servers_are_checked_once(version):
     connection.query("RETURN 1")
     connection.execute_write("RETURN 1")
 
-    queries = [
+    version_queries = [
         c.args[0]
         for c in connection._driver.session.return_value.__enter__.return_value.run.call_args_list
+        if "dbms.components" in c.args[0]
     ]
-    assert sum("dbms.components" in q for q in queries) == 1
+    assert len(version_queries) == 1
+    assert "WHERE name = 'Neo4j Kernel'" in version_queries[0]
